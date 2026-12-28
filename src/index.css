@@ -189,6 +189,25 @@
     page-break-after: auto !important;
     break-after: auto !important;
   }
+
+  .preview-scale-content,
+  .preview-scale-viewport {
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .holiday-legend {
+    display: block !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .page-a4 button[id^="btn-day-"] {
+    min-width: 24px;
+    min-height: 24px;
+  }
 }
 
 @keyframes modal-pop {
@@ -213,6 +232,57 @@
 
 .modal-box-animate-in {
   animation: modal-pop 200ms ease-out forwards;
+}
+
+.app-footer-light {
+  color: #334155;
+}
+
+.app-footer-dark {
+  color: #e2e8f0;
+}
+
+[data-theme='dark'] .btn-hoy-year,
+[data-theme='dark'] #btn-open-holidays-modal {
+  color: #7dd3fc;
+  border-color: #7dd3fc;
+}
+
+[data-theme='dark'] #btn-open-holidays-modal:hover {
+  background-color: #0c4a6e;
+  color: #f0f9ff;
+  border-color: #7dd3fc;
+}
+
+#btn-clear-all-days.btn-outline.btn-error {
+  color: #9f1239;
+  border-color: #9f1239;
+}
+
+#btn-clear-all-days .badge-error {
+  background-color: #9f1239;
+  color: #ffffff;
+}
+
+[data-theme='dark'] #btn-clear-all-days.btn-outline.btn-error {
+  color: #fda4af;
+  border-color: #fda4af;
+}
+
+[data-theme='dark'] .text-primary {
+  color: #a5b4fc;
+}
+
+#btn-clear-all-days.btn-clear-armed {
+  background-color: #9f1239;
+  border-color: #9f1239;
+  color: #ffffff;
+}
+
+#btn-clear-all-days.btn-clear-armed:hover {
+  background-color: #881337;
+  border-color: #881337;
+  color: #ffffff;
 }
 
 

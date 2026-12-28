@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { MarkedDaysMap, RecurrenceOptions } from "./types";
 import {
   useCalendarStore,
@@ -29,6 +29,8 @@ export default function App() {
     type: "success" | "info" | "error";
     text: string;
   } | null>(null);
+  const closedByPopRef = useRef(false);
+  const anyModalOpen = Boolean(activeDayModal) || isHolidaysModalOpen;
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -63,6 +65,27 @@ export default function App() {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (!anyModalOpen) return;
+
+    closedByPopRef.current = false;
+    window.history.pushState({ printCalendarModal: true }, "");
+
+    const handlePopState = () => {
+      closedByPopRef.current = true;
+      setActiveDayModal(null);
+      setIsHolidaysModalOpen(false);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      if (!closedByPopRef.current && window.history.state?.printCalendarModal) {
+        window.history.back();
+      }
+    };
+  }, [anyModalOpen]);
 
   const monthsData = useMemo(() => {
     return generateYearData(year, weekStart, locale);
@@ -260,16 +283,21 @@ export default function App() {
       } selection:bg-blue-100 relative overflow-x-hidden md:overflow-hidden print:h-auto print:overflow-visible`}
     >
       {/* Área Principal de Visualización del Calendario */}
-      <main className="flex-1 min-w-0 flex flex-col items-center justify-center p-2 sm:p-4 md:p-6 print:p-0 print:w-full print:overflow-visible overflow-auto">
+      <main
+        inert={anyModalOpen || undefined}
+        className="flex-1 min-w-0 flex flex-col items-center justify-center p-2 sm:p-4 md:p-6 print:p-0 print:w-full print:overflow-visible overflow-auto"
+      >
         <CalendarCanvas
           months={visibleMonthsData}
           onSelectDay={handleOpenDayModal}
         />
 
         {/* Guía rápida inferior (no-print) */}
-        <footer className="no-print w-full max-w-280 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 font-medium">
+        <footer className={`no-print w-full max-w-280 text-center text-xs flex flex-col sm:flex-row items-center justify-between gap-2 font-medium ${
+          palette === "nocturno" ? "app-footer-dark" : "app-footer-light"
+        }`}>
           <div className="flex items-center gap-1.5">
-            <Info className="size-3.5 sm:size-4 shrink-0 text-slate-400" />
+            <Info className={`size-3.5 sm:size-4 shrink-0 ${palette === "nocturno" ? "text-slate-300" : "text-slate-600"}`} />
             <span className="text-[clamp(9.5px,2.2vw,12px)]">
               Haz clic en cualquier día para elegir su color o usa «Festivos
               Oficiales (API)» para cargar festivos nacionales y autonómicos.
@@ -288,6 +316,7 @@ export default function App() {
         onClearSelectedDays={handleClearSelectedDays}
         onOpenHolidaysModal={() => setIsHolidaysModalOpen(true)}
         onShowToast={showToast}
+        inertBackground={anyModalOpen}
       />
 
       {/* Modal para cargar festivos desde API externa */}

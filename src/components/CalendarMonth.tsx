@@ -105,6 +105,7 @@ export const CalendarMonth: React.FC<CalendarMonthProps> = ({
   const layout = useCalendarStore((state) => state.layout);
   const locale = useCalendarStore((state) => state.locale);
   const isMonthly = layout === 'mensual';
+  const hideInlineLabel = layout === 'anual';
   const dayHeaders = getDayLetters(locale, weekStart);
   const [focusedDay, setFocusedDay] = React.useState<number>(1);
 
@@ -222,6 +223,7 @@ export const CalendarMonth: React.FC<CalendarMonthProps> = ({
                     onKeyDown={(e) => handleDayKeyDown(e, day)}
                     onFocus={() => setFocusedDay(day)}
                     title={dayTitle}
+                    aria-label={dayTitle}
                     style={
                       isSelected && markInfo?.color
                         ? {
@@ -253,7 +255,7 @@ export const CalendarMonth: React.FC<CalendarMonthProps> = ({
                         </div>
                         {isSelected && markInfo?.label && (
                           <div className="col-start-1 row-start-1 w-full h-full min-h-0 min-w-0 flex items-center justify-center p-0.5 pointer-events-none">
-                            <span className={`inline-block w-full text-center font-bold rounded truncate max-w-full ${
+                            <span className={`inline-block w-full text-center font-bold rounded max-w-full whitespace-normal break-words line-clamp-3 ${
                               textColor === '#0f172a' ? 'text-slate-900 bg-black/10' : 'text-white bg-black/20'
                             } ${labelSizeMap[dayTextSize]}`}>
                               {markInfo.label}
@@ -276,7 +278,7 @@ export const CalendarMonth: React.FC<CalendarMonthProps> = ({
                           </div>
                         )}
                       </div>
-                    ) : markInfo?.label ? (
+                    ) : markInfo?.label && !hideInlineLabel ? (
                       <span className="flex flex-col min-w-0 max-w-full leading-tight overflow-hidden">
                         <span className="shrink-0">{day}</span>
                         <span className="text-[8px] font-semibold truncate max-w-full opacity-90">

@@ -1,6 +1,10 @@
 {
   "name": "Print Calendar",
   "short_name": "Calendar",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "description": "Calendario imprimible A4 horizontal para marcar días, cargar festivos y exportar a PDF.",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

@@ -37,6 +37,18 @@ describe('App chrome', () => {
     expect(root?.className).toContain('bg-slate-900');
   });
 
+  it('deja un único h1 y asocia las etiquetas de los selectores', () => {
+    useCalendarStore.setState({ ...baseState });
+    render(<App />);
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByLabelText('Paleta de colores')).toBeTruthy();
+    expect(screen.getByLabelText('Tipografía')).toBeTruthy();
+    expect(screen.getByLabelText('Formato / Layout')).toBeTruthy();
+    expect(screen.getByLabelText('Año')).toBeTruthy();
+    expect(screen.getByLabelText(/Idioma del calendario \(meses y días\)/)).toBeTruthy();
+  });
+
   it('muestra el toast abajo a la derecha', () => {
     useCalendarStore.setState({ ...baseState });
     const { container } = render(<App />);

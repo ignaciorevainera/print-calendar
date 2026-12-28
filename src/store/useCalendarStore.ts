@@ -41,6 +41,7 @@ interface CalendarState {
   locale: CalendarLocale;
   showPageNumber: boolean;
   calendarBgColor: string;
+  holidayCountry: string;
   setYear: (year: number) => void;
   setPalette: (palette: PaletteKey) => void;
   setFontFamily: (fontFamily: FontFamilyKey) => void;
@@ -63,6 +64,7 @@ interface CalendarState {
   setLocale: (locale: CalendarLocale) => void;
   setShowPageNumber: (show: boolean) => void;
   setCalendarBgColor: (color: string) => void;
+  setHolidayCountry: (countryCode: string) => void;
 }
 
 export const useCalendarStore = create<CalendarState>()(
@@ -88,6 +90,7 @@ export const useCalendarStore = create<CalendarState>()(
         locale: 'es',
         showPageNumber: true,
         calendarBgColor: '',
+        holidayCountry: 'AR',
         setYear: (year) => set({ year }),
         setPalette: (palette) => set({ palette }),
         setFontFamily: (fontFamily) => set({ fontFamily }),
@@ -158,6 +161,7 @@ export const useCalendarStore = create<CalendarState>()(
         setLocale: (locale) => set({ locale }),
         setShowPageNumber: (showPageNumber) => set({ showPageNumber }),
         setCalendarBgColor: (calendarBgColor) => set({ calendarBgColor }),
+        setHolidayCountry: (holidayCountry) => set({ holidayCountry }),
       }),
       {
         name: 'print-calendar-storage',
@@ -172,6 +176,7 @@ export const useCalendarStore = create<CalendarState>()(
           setHeaderTitleSize, setMonthTitleSize, setDayNumberPosition, setDayNotePosition,
           setDayNoteBold,
           setMonthRange, setLocale, setShowPageNumber, setCalendarBgColor,
+          setHolidayCountry, holidayCountry,
           ...rest
         } = state;
         return rest;
