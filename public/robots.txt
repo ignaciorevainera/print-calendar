@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://print-calendar-kappa.vercel.app/sitemap.xml

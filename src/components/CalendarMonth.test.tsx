@@ -7,8 +7,25 @@ import { generateYearData } from '../utils/calendarHelper';
 const january = generateYearData(2027, 'monday', 'es')[0];
 
 describe('CalendarMonth', () => {
-  it('muestra la etiqueta en layout no mensual', () => {
+  it('oculta la etiqueta truncada en layout anual y deja el color en la celda', () => {
     useCalendarStore.setState({ layout: 'anual' });
+    render(
+      <CalendarMonth
+        month={january}
+        weekStart="monday"
+        highlightWeekends
+        markedDays={{ '1-15': { color: '#dc2626', label: 'Fiesta', isHoliday: true } }}
+      />,
+    );
+
+    expect(screen.queryByText('Fiesta')).toBeNull();
+    expect(screen.getByText('15')).toBeTruthy();
+    const dayButton = document.getElementById('btn-day-1-15');
+    expect(dayButton?.getAttribute('aria-label')).toContain('Fiesta');
+  });
+
+  it('muestra la etiqueta en layout semestral', () => {
+    useCalendarStore.setState({ layout: 'semestral' });
     render(
       <CalendarMonth
         month={january}

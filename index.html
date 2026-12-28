@@ -3,24 +3,66 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Print Calendar</title>
+    <title>Print Calendar — Calendario imprimible A4</title>
     <meta name="description" content="Calendario anual interactivo para imprimir y exportar a PDF en formato A4 horizontal, para cualquier año y rango de meses." />
-    
+    <link rel="canonical" href="https://print-calendar-kappa.vercel.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:url" content="https://print-calendar-kappa.vercel.app/" />
+    <meta property="og:title" content="Print Calendar — Calendario imprimible A4" />
+    <meta property="og:description" content="Calendario anual interactivo para imprimir y exportar a PDF en formato A4 horizontal, para cualquier año y rango de meses." />
+    <meta property="og:image" content="https://print-calendar-kappa.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Print Calendar — Calendario imprimible A4" />
+    <meta name="twitter:description" content="Calendario anual interactivo para imprimir y exportar a PDF en formato A4 horizontal, para cualquier año y rango de meses." />
+    <meta name="twitter:image" content="https://print-calendar-kappa.vercel.app/og-image.png" />
+
     <!-- Favicons & Manifest -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    
-    <!-- Google Fonts -->
+
+    <!-- Fuente inicial no bloqueante; el resto se carga bajo demanda -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+    </noscript>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Print Calendar",
+        "url": "https://print-calendar-kappa.vercel.app/",
+        "description": "Calendario anual interactivo para imprimir y exportar a PDF en formato A4 horizontal, para cualquier año y rango de meses.",
+        "inLanguage": "es",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
   </head>
   <body class="bg-gray-100 min-h-screen text-gray-900 antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <h1>Print Calendar</h1>
+      <p>Calendario imprimible A4 horizontal para marcar días, cargar festivos oficiales y exportar a PDF.</p>
+    </div>
+    <noscript>
+      <p>Print Calendar necesita JavaScript para funcionar. Activá JavaScript en tu navegador para crear, marcar e imprimir tu calendario A4.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

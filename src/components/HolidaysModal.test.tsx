@@ -3,13 +3,19 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HolidaysModal } from './HolidaysModal';
 import { clearHolidaysCache } from '../services/holidayApi';
+import { useCalendarStore } from '../store/useCalendarStore';
 
 const mockFetch = vi.fn();
 
 const mockCountries = [
+  { countryCode: 'AR', name: 'Argentina' },
   { countryCode: 'ES', name: 'Spain' },
   { countryCode: 'MX', name: 'Mexico' },
   { countryCode: 'US', name: 'United States' },
+  { countryCode: 'DZ', name: 'Algeria' },
+  { countryCode: 'BH', name: 'Bahrain' },
+  { countryCode: 'CZ', name: 'Czechia' },
+  { countryCode: 'BA', name: 'Bosnia and Herzegovina' },
 ];
 
 const malformedHoliday = {
@@ -32,6 +38,7 @@ const validHoliday = {
 
 beforeEach(() => {
   clearHolidaysCache();
+  useCalendarStore.setState({ holidayCountry: 'AR' });
   mockFetch.mockReset();
   mockFetch.mockImplementation(async (url: string) => {
     if (url.includes('AvailableCountries')) {
@@ -44,6 +51,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  useCalendarStore.setState({ holidayCountry: 'AR' });
 });
 
 describe('HolidaysModal', () => {
@@ -89,7 +97,7 @@ describe('HolidaysModal', () => {
       />,
     );
 
-    await screen.findByRole('option', { name: 'España (ES)' });
+    await screen.findByRole('option', { name: 'Argentina (AR)' });
 
     fireEvent.change(screen.getByPlaceholderText(/Buscar país/i), {
       target: { value: 'mex' },
@@ -108,7 +116,7 @@ describe('HolidaysModal', () => {
       />,
     );
 
-    await screen.findByRole('option', { name: 'España (ES)' });
+    await screen.findByRole('option', { name: 'Argentina (AR)' });
 
     fireEvent.change(screen.getByPlaceholderText(/Buscar país/i), {
       target: { value: 'mex' },
@@ -135,7 +143,9 @@ describe('HolidaysModal', () => {
       />,
     );
 
-    await screen.findByRole('option', { name: 'España (ES)' });
+    await screen.findByRole('option', { name: 'Argentina (AR)' });
+    useCalendarStore.setState({ holidayCountry: 'ES' });
+    fireEvent.change(screen.getByLabelText('País'), { target: { value: 'ES' } });
     await waitFor(() => {
       expect(screen.getByText(/Festivos encontrados/).textContent).toContain('(0)');
     });
@@ -162,7 +172,8 @@ describe('HolidaysModal', () => {
       />,
     );
 
-    await screen.findByRole('option', { name: 'España (ES)' });
+    await screen.findByRole('option', { name: 'Argentina (AR)' });
+    fireEvent.change(screen.getByLabelText('País'), { target: { value: 'ES' } });
     await waitFor(() => {
       expect(screen.getByText(/Festivos encontrados/).textContent).toContain('(1)');
     });
@@ -182,5 +193,56 @@ describe('HolidaysModal', () => {
       'España',
       1,
     );
+  });
+
+  it('usa Argentina como país inicial y muestra nombres en español', async () => {
+    render(
+      <HolidaysModal
+        isOpen
+        year={2027}
+        onClose={vi.fn()}
+        onApplyHolidays={vi.fn()}
+      />,
+    );
+
+    await screen.findByRole('option', { name: 'Argentina (AR)' });
+    expect(screen.getByRole('option', { name: 'Argelia (DZ)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Baréin (BH)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Chequia (CZ)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Bosnia y Herzegovina (BA)' })).toBeTruthy();
+    expect((screen.getByLabelText('País') as HTMLSelectElement).value).toBe('AR');
+  });
+
+  it('recuerda el último país elegido en el store persistido', async () => {
+    useCalendarStore.setState({ holidayCountry: 'MX' });
+    render(
+      <HolidaysModal
+        isOpen
+        year={2027}
+        onClose={vi.fn()}
+        onApplyHolidays={vi.fn()}
+      />,
+    );
+
+    await screen.findByDisplayValue('México (MX)');
+    fireEvent.change(screen.getByLabelText('País'), { target: { value: 'ES' } });
+    expect(useCalendarStore.getState().holidayCountry).toBe('ES');
+  });
+
+  it('nombra el buscador, el color personalizado y la lista desplazable', async () => {
+    render(
+      <HolidaysModal
+        isOpen
+        year={2027}
+        onClose={vi.fn()}
+        onApplyHolidays={vi.fn()}
+      />,
+    );
+
+    await screen.findByRole('dialog');
+    expect(screen.getByLabelText('Buscar país')).toBeTruthy();
+    expect(screen.getByLabelText('Color personalizado de festivos')).toBeTruthy();
+    const list = screen.getByRole('region', { name: 'Lista de festivos encontrados' });
+    expect(list.getAttribute('tabindex')).toBe('0');
   });
 });

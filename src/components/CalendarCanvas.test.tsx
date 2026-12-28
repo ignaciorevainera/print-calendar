@@ -15,7 +15,7 @@ const setCanvasState = (overrides: Partial<ReturnType<typeof useCalendarStore.ge
 };
 
 afterEach(() => {
-  useCalendarStore.setState({ layout: 'anual', calendarBgColor: '' });
+  useCalendarStore.setState({ layout: 'anual', calendarBgColor: '', markedDays: {} });
 });
 
 describe('CalendarCanvas', () => {
@@ -82,5 +82,24 @@ describe('CalendarCanvas', () => {
     const grid = screen.getByTestId('calendar-grid-0');
     expect(grid.className).toContain('grid-rows-3');
     expect(grid.className).toContain('gap-3');
+  });
+
+  it('muestra la leyenda de festivos ordenada por fecha en layout anual', () => {
+    setCanvasState({
+      layout: 'anual',
+      markedDays: {
+        '12-25': { color: '#dc2626', label: 'Navidad', isHoliday: true },
+        '1-1': { color: '#dc2626', label: 'Año Nuevo', isHoliday: true },
+      },
+    });
+    const year = generateYearData(2027, 'monday', 'es');
+    render(<CalendarCanvas months={year} onSelectDay={() => {}} />);
+
+    const legend = screen.getByTestId('holiday-legend');
+    expect(legend.textContent).toContain('Año Nuevo');
+    expect(legend.textContent).toContain('Navidad');
+    expect(legend.textContent?.indexOf('Año Nuevo')).toBeLessThan(
+      legend.textContent?.indexOf('Navidad') ?? -1,
+    );
   });
 });

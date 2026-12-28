@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Check, Trash2, X, Palette, Repeat, AlertTriangle } from 'lucide-react';
 import { MarkedDayInfo, RecurrencePattern, RecurrenceOptions } from '../types';
 import { getContrastTextColor } from '../utils/colorHelper';
@@ -6,6 +6,7 @@ import { calculateRecurringDays } from '../utils/recurrenceHelper';
 import { useCalendarStore } from '../store/useCalendarStore';
 import { getMonthNames } from '../utils/i18n';
 import { monthIndexFromName } from '../utils/monthIndex';
+import { useModalDialog } from '../hooks/useModalDialog';
 
 export const PRESET_COLORS = [
   { name: 'Azul Ejecutivo', hex: '#2563eb' },
@@ -56,6 +57,8 @@ export const DayColorModal: React.FC<DayColorModalProps> = ({
   const [endDate, setEndDate] = useState<string>(`${year}-12-31`);
   const [overwriteExisting, setOverwriteExisting] = useState<boolean>(true);
   const [confirmDeleteSeries, setConfirmDeleteSeries] = useState<boolean>(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalDialog(isOpen, dialogRef);
 
   const monthNames = getMonthNames(locale);
   const monthIndex = monthIndexFromName(monthName, monthNames) ?? 0;
@@ -141,19 +144,21 @@ export const DayColorModal: React.FC<DayColorModalProps> = ({
     >
       <div
         id="day-color-modal-card"
+        ref={dialogRef}
         className="modal-box w-[calc(100vw-1.5rem)] max-w-sm p-4 sm:p-5 space-y-4 bg-base-100 text-base-content border border-base-300 shadow-2xl modal-box-animate-in max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-day-title"
+        tabIndex={-1}
       >
         <div className="flex items-center justify-between pb-3 border-b border-base-300">
           <div>
             <span className="text-[11px] font-bold tracking-wider text-primary uppercase">
               {isAlreadyMarked ? 'Modificar día marcado' : 'Elegir color del día'}
             </span>
-            <h3 id="modal-day-title" className="text-base font-bold text-base-content leading-tight">
+            <h2 id="modal-day-title" className="text-base font-bold text-base-content leading-tight">
               {dayNumber} de {monthName}, {year}
-            </h3>
+            </h2>
           </div>
           <button
             type="button"

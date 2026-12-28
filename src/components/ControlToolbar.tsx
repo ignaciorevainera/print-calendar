@@ -23,6 +23,7 @@ interface ControlToolbarProps {
   onClearSelectedDays: () => void;
   onOpenHolidaysModal: () => void;
   onShowToast?: (text: string, type?: 'success' | 'info' | 'error') => void;
+  inertBackground?: boolean;
 }
 
 const BG_PRESET_COLORS = [
@@ -39,7 +40,8 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
   onPrint,
   onClearSelectedDays,
   onOpenHolidaysModal,
-  onShowToast
+  onShowToast,
+  inertBackground = false,
 }) => {
   const {
     year,
@@ -188,6 +190,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
   return (
     <aside
       style={{ "--sidebar-width": `${width}px` } as React.CSSProperties}
+      inert={inertBackground || undefined}
       className={`no-print w-full md:w-(--sidebar-width) h-auto md:h-screen sticky top-0 bg-base-100 border-t md:border-t-0 md:border-l border-base-300 shadow-sm flex flex-col z-40 shrink-0 ${isDragging ? 'transition-none' : 'transition-all duration-300 ease-in-out'}`}
     >
       <div
@@ -202,7 +205,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
           </div>
           <div className="min-w-0">
             <h1 className="text-sm font-bold text-base-content leading-tight truncate">
-              Calendario {year}
+              Print Calendar {year}
             </h1>
             <p className="text-[11px] text-base-content/70 font-medium truncate">
               A4 Horizontal · Imprimible
@@ -218,7 +221,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
             <span>Diseño General</span>
           </div>
             <div className="flex flex-col gap-1">
-              <label className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Paleta de colores</label>
+              <label htmlFor="select-palette" className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Paleta de colores</label>
               <select
                 id="select-palette"
                 value={palette}
@@ -279,7 +282,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Tipografía</label>
+              <label htmlFor="select-font" className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Tipografía</label>
               <select
                 id="select-font"
                 value={fontFamily}
@@ -296,14 +299,15 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
               </select>
             </div>
 
-            <label className="form-control w-full">
+            <label className="form-control w-full" htmlFor="select-locale">
               <div className="label pb-1">
                 <span className="label-text text-xs font-semibold flex items-center gap-1.5 select-none">
                   <Globe2 className="w-3.5 h-3.5 shrink-0 text-base-content/70" />
-                  Idioma del calendario
+                  Idioma del calendario (meses y días)
                 </span>
               </div>
               <select
+                id="select-locale"
                 className="select select-bordered select-sm w-full font-medium"
                 value={locale}
                 onChange={(e) => setLocale(e.target.value as CalendarLocale)}
@@ -317,7 +321,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
             </label>
 
             <div className="flex flex-col gap-1">
-              <label className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Formato / Layout</label>
+              <label htmlFor="select-layout" className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Formato / Layout</label>
               <select
                 id="select-layout"
                 value={layout}
@@ -332,7 +336,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Tamaño de encabezado</label>
+              <label htmlFor="select-header-size" className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Tamaño de encabezado</label>
               <select
                 id="select-header-size"
                 value={headerTitleSize}
@@ -355,13 +359,13 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
           </div>
             <div className="flex flex-col gap-1">
               <div className="flex items-center justify-between">
-                <label className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Año</label>
+                <label htmlFor="input-year" className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Año</label>
                 {year !== new Date().getFullYear() && (
                   <button
                     type="button"
                     id="btn-reset-year"
                     onClick={() => setYear(new Date().getFullYear())}
-                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer flex items-center gap-0.5"
+                    className="btn-hoy-year min-h-8 min-w-8 px-2 py-1 text-[11px] font-bold text-primary hover:underline cursor-pointer flex items-center gap-0.5"
                     title={`Restablecer al año actual (${new Date().getFullYear()})`}
                   >
                     <RotateCcw className="w-2.5 h-2.5" />
@@ -409,7 +413,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Subtítulo opcional</label>
+              <label htmlFor="input-subtitle" className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Subtítulo opcional</label>
               <input
                 id="input-subtitle"
                 type="text"
@@ -422,8 +426,9 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Rango de meses</label>
+              <div className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Rango de meses</div>
               <div className="flex gap-1.5 items-center w-full">
+                <label htmlFor="select-range-start" className="sr-only">Mes inicial del rango</label>
                 <select
                   id="select-range-start"
                   value={monthRange.start}
@@ -441,6 +446,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
                   ))}
                 </select>
                 <span className="text-base-content/50 font-bold shrink-0">a</span>
+                <label htmlFor="select-range-end" className="sr-only">Mes final del rango</label>
                 <select
                   id="select-range-end"
                   value={monthRange.end}
@@ -498,7 +504,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
             <span>Ajustes del Día y Semana</span>
           </div>
             <div className="flex flex-col gap-1">
-              <label className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Tamaño del mes</label>
+              <label htmlFor="select-month-size" className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Tamaño del mes</label>
               <select
                 id="select-month-size"
                 value={monthTitleSize}
@@ -515,7 +521,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
 
             <div className="grid grid-cols-2 gap-2">
               <div className="flex flex-col gap-1">
-                <label className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)] h-6 flex items-center">Tamaño de número</label>
+                <label htmlFor="select-day-size" className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)] h-6 flex items-center">Tamaño de número</label>
                 <select
                   id="select-day-size"
                   value={dayNumberSize}
@@ -532,7 +538,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
 
               <div className="flex flex-col gap-1">
                 <div className="flex justify-between items-center h-6">
-                  <label className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Tamaño de notas</label>
+                  <label htmlFor="select-day-text-size" className="font-semibold text-base-content/85 text-[clamp(10px,2.5vw,13px)]">Tamaño de notas</label>
                     <button
                       type="button"
                       className={`btn btn-xs px-2 shadow-none ${dayNoteBold ? 'btn-neutral text-white border-transparent' : 'btn-ghost bg-base-100 border-base-300'}`}
@@ -589,7 +595,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
             </div>
 
             <div className="flex flex-col gap-2 pt-1 border-t border-base-300/40">
-              <label className="flex items-center justify-between cursor-pointer">
+              <label htmlFor="toggle-week-start" className="flex items-center justify-between cursor-pointer min-h-9">
                 <span className="font-semibold text-base-content/80 flex items-center gap-1 text-[11px]">
                   Semana inicia:
                   <span className="badge badge-sm badge-neutral font-mono text-[9px] font-semibold">
@@ -601,11 +607,11 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
                   type="checkbox"
                   checked={weekStart === 'sunday'}
                   onChange={(e) => setWeekStart(e.target.checked ? 'sunday' : 'monday')}
-                  className="toggle toggle-sm toggle-primary"
+                  className="toggle toggle-md toggle-primary"
                 />
               </label>
 
-              <label className="flex items-center justify-between cursor-pointer">
+              <label htmlFor="toggle-highlight-weekends" className="flex items-center justify-between cursor-pointer min-h-9">
                 <span className="font-semibold text-base-content/80 flex items-center gap-1 text-[11px]">
                   <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   Fines de semana
@@ -615,11 +621,11 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
                   type="checkbox"
                   checked={highlightWeekends}
                   onChange={(e) => setHighlightWeekends(e.target.checked)}
-                  className="toggle toggle-sm toggle-primary"
+                  className="toggle toggle-md toggle-primary"
                 />
               </label>
 
-              <label className={`flex items-center justify-between cursor-pointer ${isSinglePage ? 'opacity-40 cursor-not-allowed select-none' : ''}`}>
+              <label htmlFor="toggle-show-page-number" className={`flex items-center justify-between cursor-pointer min-h-9 ${isSinglePage ? 'opacity-40 cursor-not-allowed select-none' : ''}`}>
                 <span className="font-semibold text-base-content/80 flex items-center gap-1 text-[11px]">
                   Mostrar núm. página
                 </span>
@@ -629,7 +635,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
                   checked={showPageNumber}
                   onChange={(e) => setShowPageNumber(e.target.checked)}
                   disabled={isSinglePage}
-                  className="toggle toggle-sm toggle-primary"
+                  className="toggle toggle-md toggle-primary"
                 />
               </label>
             </div>
@@ -641,7 +647,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
           type="button"
           id="btn-open-holidays-modal"
           onClick={onOpenHolidaysModal}
-          className="btn btn-sm btn-outline btn-primary w-full gap-1.5"
+          className="btn btn-sm btn-outline btn-primary w-full gap-1.5 min-h-9"
           title="Buscar y cargar festivos oficiales desde API externa"
         >
           <Globe2 className="w-4 h-4" />
@@ -676,7 +682,7 @@ export const ControlToolbar: React.FC<ControlToolbarProps> = ({
           id="btn-clear-all-days"
           onClick={handleClearClick}
           disabled={selectedCount === 0}
-          className={`btn btn-sm w-full gap-1.5 ${armClear ? 'btn-error text-white' : 'btn-outline btn-error'}`}
+          className={`btn btn-sm w-full gap-1.5 min-h-9 ${armClear ? 'btn-clear-armed' : 'btn-outline btn-error'}`}
           title={
             selectedCount > 0
               ? armClear
